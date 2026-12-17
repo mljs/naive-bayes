@@ -73,7 +73,7 @@ export class GaussianNB {
    */
   predict(dataset) {
     dataset = Matrix.checkMatrix(dataset);
-    if (dataset.rows === this.calculateProbabilities[0].length) {
+    if (dataset.columns !== this.means[0].length) {
       throw new RangeError(
         'the dataset must have the same features as the training set'
       );
