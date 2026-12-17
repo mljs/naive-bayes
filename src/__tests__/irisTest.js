@@ -1,4 +1,4 @@
-import irisDataset from 'ml-dataset-iris';
+import * as irisDataset from 'ml-dataset-iris';
 import * as Random from 'random-js';
 
 import { MultinomialNB, GaussianNB } from '..';
@@ -24,6 +24,24 @@ var Xtest = X.slice(110);
 var ytest = y.slice(110);
 
 describe('Test with iris dataset', () => {
+  it('accepts a batch with one more row than features before and after loading', () => {
+    const model = new GaussianNB();
+    model.train(Xtrain, ytrain);
+    const batch = Xtest.slice(0, Xtrain[0].length + 1);
+    const expected = model.predict(Xtest).slice(0, batch.length);
+    const loaded = GaussianNB.load(JSON.parse(JSON.stringify(model)));
+    expect(model.predict(batch)).toStrictEqual(expected);
+    expect(loaded.predict(batch)).toStrictEqual(expected);
+  });
+
+  it('rejects missing and extra features for a single prediction', () => {
+    const model = new GaussianNB();
+    model.train(Xtrain, ytrain);
+    const row = Xtest[0];
+    expect(() => model.predict([row.slice(1)])).toThrow(RangeError);
+    expect(() => model.predict([row.concat(0)])).toThrow(RangeError);
+  });
+
   it('Gaussian naive bayes', () => {
     var gnb = new GaussianNB();
     gnb.train(Xtrain, ytrain);
